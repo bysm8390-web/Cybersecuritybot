@@ -15,6 +15,7 @@ from telegram.ext import (
     Application, CallbackQueryHandler, CommandHandler, ContextTypes,
     MessageHandler, filters,
 )
+from security_catalog import ITEMS
 
 TOKEN = os.getenv("BOT_TOKEN", "").strip()
 ADMIN_IDS = {
@@ -39,6 +40,8 @@ def menu():
         [InlineKeyboardButton("🔑 قوة كلمة المرور", callback_data="password"),
          InlineKeyboardButton("🎲 توليد كلمة مرور", callback_data="generate")],
         [InlineKeyboardButton("🧾 بصمة ملف SHA-256", callback_data="hash"),
+         InlineKeyboardButton("📚 مكتبة Security", callback_data="catalog")],
+        [InlineKeyboardButton("📊 تدقيق TLS سريع", callback_data="audit"),
          InlineKeyboardButton("ℹ️ المساعدة", callback_data="help")],
     ]
     return InlineKeyboardMarkup(rows)
@@ -170,7 +173,29 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         host = clean_host(value)
         addresses = await resolve_public(host)
-        if action == "dns":
+        if action == "audit":
+            address = addresses[0]
+            try:
+                reader, writer = await asyncio.wait_for(
+                    asyncio.open_connection(address, 443, ssl=ssl.create_default_context(),
+                                             server_hostname=host),
+                    timeout=8,
+                )
+                cert = writer.get_extra_info("ssl_object").getpeercert()
+                writer.close()
+                await writer.wait_closed()
+                await update.message.reply_text(
+                    f"📊 تدقيق TLS للنطاق: {host}\n"
+                    f"DNS: {', '.join(addresses[:4])}\n"
+                    "TLS: اتصال موثّق ناجح\n"
+                    f"انتهاء الشهادة: {cert.get('notAfter', 'غير متاح')}\n"
+                    "ملاحظة: هذا فحص إعدادات أساسي وليس اختبار اختراق شامل."
+                )
+            except Exception as exc:
+                await update.message.reply_text(
+                    f"⚠️ تعذر إكمال تدقيق TLS: {type(exc).__name__}"
+                )
+        elif action == "dns":
             await update.message.reply_text(
                 f"نتائج DNS للنطاق {host}:\n" + "\n".join(addresses)
             )
@@ -222,7 +247,16 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     action = query.data
-    if action == "help":
+    if action == "catalog":
+        keyboard = [[InlineKeyboardButton(item["name"], url=item["url"])] for item in ITEMS]
+        await query.message.reply_text(
+            "📚 مكتبة موارد Security\n\n"
+            "هذه مستودعات وقوائم تعليمية متخصصة، وليست كلها برامج قابلة للتشغيل داخل تيليجرام. "
+            "اضغط على أي مورد لفتح مستودعه. استخدم الأدوات الهجومية في بيئات تدريب مصرح بها فقط.",
+            reply_markup=InlineKeyboardMarkup(keyboard),
+            disable_web_page_preview=True,
+        )
+    elif action == "help":
         await query.message.reply_text(
             "افحص فقط الأنظمة التي تملكها أو لديك إذن بفحصها. "
             "لا يتضمن البوت استغلال ثغرات أو تخمين كلمات مرور."
@@ -245,6 +279,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "headers": "أرسل النطاق لمراجعة ترويسات HTTP",
             "ip": "أرسل عنوان IP لتحليله",
             "password": "أرسل كلمة مرور تجريبية لتقييمها محلياً. لا ترسل كلمة مرورك الحقيقية.",
+            "audit": "أرسل نطاقاً تملكه أو لديك إذن بفحصه لإجراء تدقيق DNS وTLS أساسي.",
         }
         await query.message.reply_text(prompts.get(action, "أرسل القيمة المطلوبة."))
 
