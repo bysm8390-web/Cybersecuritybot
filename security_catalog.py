@@ -1,0 +1,35 @@
+"""Curated links to the 29 Security resources listed by sindresorhus/awesome.
+These are learning/reference repositories, not bundled executable tools.
+"""
+
+ITEMS = [
+    {"name": "Application Security", "url": "https://github.com/paragonie/awesome-appsec"},
+    {"name": "Security", "url": "https://github.com/sbilly/awesome-security"},
+    {"name": "CTF", "url": "https://github.com/apsdehal/awesome-ctf"},
+    {"name": "Cyber Security University", "url": "https://github.com/brootware/awesome-cyber-security-university"},
+    {"name": "Malware Analysis", "url": "https://github.com/rshipp/awesome-malware-analysis"},
+    {"name": "Android Security", "url": "https://github.com/ashishb/android-security-awesome"},
+    {"name": "Hacking (authorized learning)", "url": "https://github.com/carpedm20/awesome-hacking"},
+    {"name": "Hacking Locations", "url": "https://github.com/daviddias/awesome-hacking-locations"},
+    {"name": "Honeypots", "url": "https://github.com/paralax/awesome-honeypots"},
+    {"name": "Incident Response", "url": "https://github.com/meirwah/awesome-incident-response"},
+    {"name": "Vehicle Security", "url": "https://github.com/jaredthecoder/awesome-vehicle-security"},
+    {"name": "Web Security", "url": "https://github.com/qazbnm456/awesome-web-security"},
+    {"name": "Lockpicking", "url": "https://github.com/fabacab/awesome-lockpicking"},
+    {"name": "Cybersecurity Blue Team", "url": "https://github.com/fabacab/awesome-cybersecurity-blueteam"},
+    {"name": "Fuzzing", "url": "https://github.com/cpuu/awesome-fuzzing"},
+    {"name": "Embedded & IoT Security", "url": "https://github.com/fkie-cad/awesome-embedded-and-iot-security"},
+    {"name": "GDPR", "url": "https://github.com/bakke92/awesome-gdpr"},
+    {"name": "DevSecOps", "url": "https://github.com/TaptuIT/awesome-devsecops"},
+    {"name": "Executable Packing", "url": "https://github.com/dhondta/awesome-executable-packing"},
+    {"name": "Malware Persistence", "url": "https://github.com/Karneades/awesome-malware-persistence"},
+    {"name": "EVM Security", "url": "https://github.com/kareniel/awesome-evm-security"},
+    {"name": "Password Cracking (educational reference)", "url": "https://github.com/n0kovo/awesome-password-cracking"},
+    {"name": "Security Card Games", "url": "https://github.com/Karneades/awesome-security-card-games"},
+    {"name": "Suricata", "url": "https://github.com/satta/awesome-suricata"},
+    {"name": "Prompt Injection", "url": "https://github.com/FonduAI/awesome-prompt-injection"},
+    {"name": "Detection Engineering", "url": "https://github.com/infosecB/awesome-detection-engineering"},
+    {"name": "Annual Security Reports", "url": "https://github.com/jacobdjwilson/awesome-annual-security-reports"},
+    {"name": "CI/CD Attacks", "url": "https://github.com/TupleType/awesome-cicd-attacks"},
+    {"name": "OpenID Connect", "url": "https://github.com/cerberauth/awesome-openid-connect"},
+]
