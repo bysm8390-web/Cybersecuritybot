@@ -42,7 +42,8 @@ def menu():
         [InlineKeyboardButton("🧾 بصمة ملف SHA-256", callback_data="hash"),
          InlineKeyboardButton("📚 مكتبة Security", callback_data="catalog")],
         [InlineKeyboardButton("📊 تدقيق TLS سريع", callback_data="audit"),
-         InlineKeyboardButton("ℹ️ المساعدة", callback_data="help")],
+         InlineKeyboardButton("🔎 فحص منافذ أساسي", callback_data="ports")],
+        [InlineKeyboardButton("ℹ️ المساعدة", callback_data="help")],
     ]
     return InlineKeyboardMarkup(rows)
 
@@ -68,6 +69,7 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "• Generate: إنشاء كلمة مرور عشوائية.\n"
         "• SHA-256: حساب بصمة ملف حتى 10MB.\n"
         "• التدقيق السريع: فحص DNS واتصال TLS الأساسي.\n"
+        "• فحص المنافذ: اتصال TCP محدود إلى منافذ شائعة فقط، وبإذن صريح.\n"
         "• مكتبة Security: روابط 29 مورداً تعليمياً.\n\n"
         "استخدم الفحوصات فقط على الأنظمة التي تملكها أو لديك إذن بفحصها."
     )
@@ -148,6 +150,14 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     value = update.message.text.strip()
     context.user_data.pop("action", None)
 
+    if action == "ports_auth":
+        if value.lower() not in {"نعم", "موافق", "اوافق", "أوافق", "yes"}:
+            await update.message.reply_text("لم يتم بدء الفحص. اضغط الأداة مجدداً فقط بعد التأكد من وجود تصريح.")
+            return
+        context.user_data["action"] = "ports"
+        await update.message.reply_text("أرسل النطاق أو عنوان IP العام المصرح لك بفحصه، مثل example.com")
+        return
+
     if action == "password":
         score, checks = password_score(value)
         labels = ["ضعيفة جداً", "ضعيفة", "متوسطة", "جيدة", "قوية", "قوية جداً"]
@@ -175,7 +185,31 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         host = clean_host(value)
         addresses = await resolve_public(host)
-        if action == "audit":
+        if action == "ports":
+            ports = [21, 22, 25, 53, 80, 110, 143, 443, 445, 3306, 3389, 5432, 6379, 8080, 8443, 9200]
+            async def probe(port):
+                try:
+                    _, writer = await asyncio.wait_for(asyncio.open_connection(host, port), timeout=1.2)
+                    writer.close()
+                    await writer.wait_closed()
+                    try:
+                        service = socket.getservbyport(port, "tcp")
+                    except OSError:
+                        service = "unknown"
+                    return (port, service)
+                except Exception:
+                    return None
+            results = await asyncio.gather(*(probe(port) for port in ports))
+            opened = [item for item in results if item]
+            lines = [f"🟢 {port}/tcp — {service}" for port, service in opened]
+            report = "\\n".join(lines) if lines else "لم تُكتشف منافذ مفتوحة من القائمة المحدودة."
+            await update.message.reply_text(
+                f"🔎 نتيجة فحص TCP المحدود: {host}\\n"
+                f"العناوين: {', '.join(addresses[:4])}\\n"
+                f"المنافذ المفحوصة: {len(ports)}\\n\\n{report}\\n\\n"
+                "هذا ليس فحص ثغرات. قد توجد خدمات على منافذ أخرى، والنتيجة لا تثبت الأمان."
+            )
+        elif action == "audit":
             address = addresses[0]
             try:
                 reader, writer = await asyncio.wait_for(
@@ -266,6 +300,13 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await query.message.reply_text(
             "افحص فقط الأنظمة التي تملكها أو لديك إذن بفحصها. "
             "لا يتضمن البوت استغلال ثغرات أو تخمين كلمات مرور."
+        )
+    elif action == "ports":
+        context.user_data["action"] = "ports_auth"
+        await query.message.reply_text(
+            "⚠️ هذا الفحص يختبر اتصال TCP إلى 16 منفذاً شائعاً فقط.\\n"
+            "استخدمه حصراً على خادم تملكه أو لديك تصريح صريح بفحصه.\\n\\n"
+            "إذا كنت مخولاً، أرسل كلمة: موافق"
         )
     elif action == "generate":
         alphabet = string.ascii_letters + string.digits + "!@#$%_-+="
