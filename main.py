@@ -66,7 +66,9 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "• IP: تحليل عنوان IP.\n"
         "• Password: تقييم محلي دون تخزين كلمة المرور.\n"
         "• Generate: إنشاء كلمة مرور عشوائية.\n"
-        "• SHA-256: حساب بصمة ملف حتى 10MB.\n\n"
+        "• SHA-256: حساب بصمة ملف حتى 10MB.\n"
+        "• التدقيق السريع: فحص DNS واتصال TLS الأساسي.\n"
+        "• مكتبة Security: روابط 29 مورداً تعليمياً.\n\n"
         "استخدم الفحوصات فقط على الأنظمة التي تملكها أو لديك إذن بفحصها."
     )
 
@@ -249,10 +251,14 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     action = query.data
     if action == "catalog":
         keyboard = [[InlineKeyboardButton(item["name"], url=item["url"])] for item in ITEMS]
+        descriptions = "\n".join(
+            f"• {item['name']}: {item['description']}" for item in ITEMS
+        )
         await query.message.reply_text(
-            "📚 مكتبة موارد Security\n\n"
-            "هذه مستودعات وقوائم تعليمية متخصصة، وليست كلها برامج قابلة للتشغيل داخل تيليجرام. "
-            "اضغط على أي مورد لفتح مستودعه. استخدم الأدوات الهجومية في بيئات تدريب مصرح بها فقط.",
+            "📚 مكتبة موارد Security (29 مورداً)\n\n"
+            "هذه مستودعات تعليمية ومرجعية، وليست كلها أدوات قابلة للتشغيل داخل البوت.\n\n"
+            + descriptions
+            + "\n\nاضغط الأزرار لفتح المستودعات. استخدم الموارد الهجومية في مختبرات مصرح بها فقط.",
             reply_markup=InlineKeyboardMarkup(keyboard),
             disable_web_page_preview=True,
         )
