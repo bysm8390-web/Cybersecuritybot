@@ -189,7 +189,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
             ports = [21, 22, 25, 53, 80, 110, 143, 443, 445, 3306, 3389, 5432, 6379, 8080, 8443, 9200]
             async def probe(port):
                 try:
-                    _, writer = await asyncio.wait_for(asyncio.open_connection(host, port), timeout=1.2)
+                    _, writer = await asyncio.wait_for(asyncio.open_connection(addresses[0], port), timeout=1.2)
                     writer.close()
                     await writer.wait_closed()
                     try:
@@ -202,11 +202,11 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
             results = await asyncio.gather(*(probe(port) for port in ports))
             opened = [item for item in results if item]
             lines = [f"🟢 {port}/tcp — {service}" for port, service in opened]
-            report = "\\n".join(lines) if lines else "لم تُكتشف منافذ مفتوحة من القائمة المحدودة."
+            report = "\n".join(lines) if lines else "لم تُكتشف منافذ مفتوحة من القائمة المحدودة."
             await update.message.reply_text(
-                f"🔎 نتيجة فحص TCP المحدود: {host}\\n"
-                f"العناوين: {', '.join(addresses[:4])}\\n"
-                f"المنافذ المفحوصة: {len(ports)}\\n\\n{report}\\n\\n"
+                f"🔎 نتيجة فحص TCP المحدود: {host}\n"
+                f"العناوين: {', '.join(addresses[:4])}\n"
+                f"المنافذ المفحوصة: {len(ports)}\n\n{report}\n\n"
                 "هذا ليس فحص ثغرات. قد توجد خدمات على منافذ أخرى، والنتيجة لا تثبت الأمان."
             )
         elif action == "audit":
@@ -304,8 +304,8 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif action == "ports":
         context.user_data["action"] = "ports_auth"
         await query.message.reply_text(
-            "⚠️ هذا الفحص يختبر اتصال TCP إلى 16 منفذاً شائعاً فقط.\\n"
-            "استخدمه حصراً على خادم تملكه أو لديك تصريح صريح بفحصه.\\n\\n"
+            "⚠️ هذا الفحص يختبر اتصال TCP إلى 16 منفذاً شائعاً فقط.\n"
+            "استخدمه حصراً على خادم تملكه أو لديك تصريح صريح بفحصه.\n\n"
             "إذا كنت مخولاً، أرسل كلمة: موافق"
         )
     elif action == "generate":
